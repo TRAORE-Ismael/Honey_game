@@ -1,0 +1,733 @@
+/* Modernized Styles */
+
+/* CSS Variables */
+:root {
+  /* Honey Theme Palette */
+  --honey-yellow: #FFC300;
+  --honey-yellow-darker: #E0A800;
+  --honey-brown-dark: #583E2E;
+  --honey-brown-light: #D2691E; /* Chocolat/brun */
+  --honey-cream: #FFF8DC; /* Crème */
+  --honey-sand: #F4A460; /* Sable */
+
+  /* Standard Colors */
+  --primary-color: var(--honey-yellow); /* Utiliser jaune miel comme primaire */
+  --primary-hover-color: var(--honey-yellow-darker);
+  --secondary-color: var(--honey-brown-light); /* Utiliser brun clair comme secondaire */
+  --secondary-hover-color: #B8591A; /* Brun plus foncé */
+  --light-gray: #f8f9fa;
+  --medium-gray: #e9ecef;
+  --dark-gray: #343a40; /* Garder un gris foncé pour certains textes/bordures */
+  --text-color: var(--honey-brown-dark); /* Texte principal brun foncé */
+  --text-muted: #6c757d; /* Garder un gris pour texte muet */
+  --white: #fff;
+  --danger-color: #dc3545;
+  --success-color: #28a745;
+  --info-color: #17a2b8;
+  --warning-color: #ffc107; /* Garder jaune pour avertissement */
+
+  --font-family-sans-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  --base-font-size: 16px;
+  --base-line-height: 1.6;
+
+  --border-radius: 0.3rem;
+  --box-shadow-sm: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+  --box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+
+  --container-max-width: 1140px;
+  --spacing-unit: 1rem; /* Approx 16px */
+}
+
+/* Basic Reset & Body */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-family-sans-serif);
+  font-size: var(--base-font-size);
+  line-height: var(--base-line-height);
+  margin: 0;
+  background-color: var(--honey-cream); /* Fond crème */
+  color: var(--text-color); /* Texte brun foncé par défaut */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Page Wrapper for Footer */
+.page-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* Container */
+.container {
+  width: 100%;
+  max-width: var(--container-max-width);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--spacing-unit); /* Add padding directly to container */
+  padding-right: var(--spacing-unit);
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  color: var(--dark-gray);
+  margin-top: 0;
+  margin-bottom: calc(var(--spacing-unit) * 0.75);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+h1 { font-size: 2.25rem; text-align: center; } /* ~36px */
+h2 { font-size: 1.8rem; text-align: center; margin-bottom: var(--spacing-unit); } /* ~29px */
+h3 { font-size: 1.35rem; text-align: center; margin-bottom: var(--spacing-unit); } /* ~22px */
+h4 { font-size: 1.1rem; } /* ~18px */
+
+p {
+  margin-top: 0;
+  margin-bottom: var(--spacing-unit);
+}
+
+a {
+  color: var(--primary-color);
+  text-decoration: none;
+  transition: color 0.15s ease-in-out;
+}
+
+a:hover {
+  color: var(--primary-hover-color);
+  text-decoration: underline;
+}
+
+small {
+    font-size: 85%;
+    color: var(--text-muted);
+}
+
+/* Header */
+.site-header { /* Updated class name */
+    background-color: var(--dark-gray);
+    padding: var(--spacing-unit) 0;
+    color: var(--white);
+    /* Removed margin-bottom, handled by main content margin */
+}
+.site-header h1 {
+    color: var(--white);
+    margin-bottom: 0;
+    font-size: 1.75rem; /* Slightly smaller header */
+    text-align: left; /* Align left within container */
+}
+
+
+/* Main Content Area */
+.main-content { /* New class */
+    flex-grow: 1;
+    padding-top: calc(var(--spacing-unit) * 2); /* Plus de padding vertical */
+    padding-bottom: calc(var(--spacing-unit) * 2);
+    /* background-color: var(--white); Retiré pour laisser le fond crème du body */
+    /* box-shadow: 0 2px 10px rgba(0,0,0,0.05); Retiré pour un look plus plat */
+    /* Removed background/shadow, applied to specific elements inside */
+}
+
+/* Footer */
+.site-footer { /* Updated class name */
+  text-align: center;
+  margin-top: auto; /* Push footer to bottom */
+  padding: calc(var(--spacing-unit) * 1.5);
+  background-color: var(--white);
+  box-shadow: var(--box-shadow);
+  border-radius: var(--border-radius);
+  flex-grow: 1;
+}
+
+/* Redundant rules removed */
+
+/* Buttons */
+.btn {
+  display: inline-block;
+  font-weight: 400;
+  color: var(--white);
+  text-align: center;
+  vertical-align: middle;
+  cursor: pointer;
+  user-select: none;
+  background-color: var(--primary-color);
+  border: 1px solid var(--primary-color);
+  padding: 0.5rem 1rem; /* Adjusted padding */
+  font-size: 1rem;
+  line-height: var(--base-line-height);
+  border-radius: var(--border-radius);
+  transition: color 0.15s ease-in-out, background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+.btn:hover {
+  color: var(--white);
+  background-color: var(--primary-hover-color);
+  border-color: var(--primary-hover-color);
+  text-decoration: none;
+}
+
+.btn:focus, .btn.focus {
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.5); /* Focus indicator */
+}
+
+/* Specific Button variations (optional) */
+.btn-secondary {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+}
+.btn-secondary:hover {
+    background-color: var(--secondary-hover-color);
+    border-color: var(--secondary-hover-color);
+}
+
+
+/* Forms */
+form {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-unit);
+}
+
+form input[type="text"],
+form input[type="number"],
+form select {
+  display: block;
+  width: 100%;
+  max-width: 350px; /* Slightly wider max-width */
+  padding: 0.5rem 0.75rem;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: var(--base-line-height);
+  color: var(--text-color);
+  background-color: var(--white);
+  background-clip: padding-box;
+  border: 1px solid #ced4da;
+  border-radius: var(--border-radius);
+  transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+}
+
+form input[type="text"]:focus,
+form input[type="number"]:focus,
+form select:focus {
+  border-color: #80bdff;
+  outline: 0;
+  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Top Bar (Role Navigation) */
+.top-bar {
+  background-color: var(--dark-gray);
+  padding: calc(var(--spacing-unit) * 0.75) 0; /* Slightly reduced padding */
+  margin-bottom: calc(var(--spacing-unit) * 1.5);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.top-bar ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--spacing-unit) * 0.5); /* Gap between items */
+}
+
+.top-bar li {
+  margin: 0; /* Removed margin, using gap now */
+  padding: 0.5rem 1rem;
+  color: #ccc;
+  border-radius: var(--border-radius);
+  transition: background-color 0.2s ease, color 0.2s ease;
+  cursor: default; /* Indicate non-clickable */
+}
+
+.top-bar li.active {
+  background-color: var(--primary-color);
+  color: var(--white);
+  font-weight: bold;
+}
+
+/* Dashboard Layout */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: calc(var(--spacing-unit) * 1.25);
+  margin-bottom: calc(var(--spacing-unit) * 1.5);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--spacing-unit) * 1.25);
+}
+
+.block {
+  background-color: var(--white);
+  padding: calc(var(--spacing-unit) * 1.25);
+  border-radius: var(--border-radius);
+  box-shadow: var(--box-shadow-sm);
+  text-align: center;
+  border: 1px solid #eee; /* Subtle border */
+}
+
+.block h3 {
+  margin-top: 0;
+  margin-bottom: var(--spacing-unit);
+  font-size: 1.15rem; /* Adjusted size */
+  color: var(--secondary-color); /* Muted color for block titles */
+  font-weight: 500;
+}
+
+.block p {
+  font-size: 2rem; /* Larger font for main numbers */
+  font-weight: 500; /* Slightly less bold */
+  margin: calc(var(--spacing-unit) * 0.25) 0;
+  color: var(--primary-color);
+}
+
+.costs {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    margin-top: var(--spacing-unit);
+}
+
+.pie-chart p {
+    font-size: 1.5rem; /* Adjusted size */
+    margin-bottom: 0;
+}
+.pie-chart p + p {
+    font-size: 0.9rem; /* Adjusted size */
+    font-weight: normal;
+    margin-top: 0;
+    color: var(--text-muted);
+}
+
+/* Join/Create Page Specific Styles */
+.form-container {
+    max-width: 600px; /* Limit form width */
+    margin: calc(var(--spacing-unit) * 1.5) auto; /* Center form */
+    padding: calc(var(--spacing-unit) * 2);
+    background-color: var(--white);
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow-sm);
+    border: 1px solid #eee;
+}
+
+.form-container h2 {
+    margin-bottom: calc(var(--spacing-unit) * 1.5);
+    font-size: 1.6rem;
+}
+
+.styled-form .form-group {
+    margin-bottom: calc(var(--spacing-unit) * 1.25);
+    text-align: left; /* Align labels left */
+}
+
+.styled-form label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: var(--dark-gray);
+}
+
+.styled-form input[type="text"],
+.styled-form input[type="number"],
+.styled-form select {
+    max-width: none; /* Allow full width within container */
+}
+
+.form-text { /* Style for help text below inputs */
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.875em;
+    color: var(--text-muted);
+}
+
+.styled-form button {
+    margin-top: var(--spacing-unit);
+    width: 100%; /* Full width button */
+}
+
+/* Alert Styles (for errors/info) */
+.alert {
+    position: relative;
+    padding: 0.75rem 1.25rem;
+    margin-bottom: var(--spacing-unit);
+    border: 1px solid transparent;
+    border-radius: var(--border-radius);
+    text-align: center;
+}
+
+.alert-danger {
+    color: #721c24;
+    background-color: #f8d7da;
+    border-color: #f5c6cb;
+}
+
+.alert-info {
+    color: #0c5460;
+    background-color: #d1ecf1;
+    border-color: #bee5eb;
+}
+
+.back-link {
+    margin-top: calc(var(--spacing-unit) * 1.5);
+    text-align: center;
+    font-size: 0.9em;
+}
+
+/* Index Page Specific Styles */
+.hero-section {
+    background-color: var(--medium-gray);
+    padding: calc(var(--spacing-unit) * 2) calc(var(--spacing-unit) * 1.5);
+    margin-bottom: calc(var(--spacing-unit) * 1.5);
+    border-radius: var(--border-radius);
+    text-align: center;
+}
+
+.hero-section h2 {
+    color: var(--primary-color);
+    margin-bottom: var(--spacing-unit);
+}
+
+.lead {
+    font-size: 1.15rem;
+    font-weight: 300;
+    color: var(--text-muted);
+    max-width: 700px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-bottom: var(--spacing-unit);
+}
+
+hr.my-4 { /* Bootstrap-like margin utility */
+    margin-top: calc(var(--spacing-unit) * 1.5);
+    margin-bottom: calc(var(--spacing-unit) * 1.5);
+    border: 0;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.action-section {
+    text-align: center;
+    padding: var(--spacing-unit) 0;
+}
+
+.action-section h3 {
+    margin-bottom: calc(var(--spacing-unit) * 1.5);
+    font-weight: 400;
+}
+
+.action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-unit);
+    flex-wrap: wrap; /* Allow buttons to wrap on smaller screens */
+}
+
+.btn-lg { /* Larger button style */
+    padding: 0.75rem 1.5rem;
+    font-size: 1.1rem;
+}
+
+.btn.disabled, .btn:disabled { /* Style for disabled buttons */
+    opacity: 0.65;
+    pointer-events: none; /* Prevent clicks */
+}
+
+
+/* Order Form */
+.order-form {
+  background-color: var(--white); /* White background */
+  padding: calc(var(--spacing-unit) * 1.5);
+  border-radius: var(--border-radius);
+  margin-top: calc(var(--spacing-unit) * 1.5);
+  box-shadow: var(--box-shadow-sm);
+  border: 1px solid #eee;
+}
+
+.order-form h3 {
+    margin-top: 0;
+    margin-bottom: var(--spacing-unit);
+    color: var(--dark-gray);
+    font-size: 1.25rem;
+}
+
+.order-form input[type="number"] {
+    width: 120px; /* Slightly smaller */
+    text-align: center;
+}
+
+/* Results Page */
+.results-container {
+  padding: var(--spacing-unit);
+}
+
+.chart-container {
+  width: 100%; /* Take full width */
+  max-width: 900px; /* Increased max width */
+  margin: calc(var(--spacing-unit) * 2) auto;
+  padding: calc(var(--spacing-unit) * 1.5);
+  background-color: var(--white);
+  border-radius: var(--border-radius);
+  box-shadow: var(--box-shadow-sm);
+  border: 1px solid #eee;
+}
+.chart-container h3 {
+    font-size: 1.2rem;
+    color: var(--secondary-color);
+}
+
+
+/* Stats Accordion Styles */
+.stats-accordion {
+    background-color: var(--white);
+    border: 1px solid #eee;
+    border-radius: var(--border-radius);
+    margin-top: calc(var(--spacing-unit) * 1.5);
+    overflow: hidden;
+    box-shadow: var(--box-shadow-sm);
+}
+
+.accordion-button {
+    background-color: var(--light-gray);
+    color: var(--secondary-color);
+    cursor: pointer;
+    padding: 0.8rem 1.2rem;
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid #eee; /* Separator when closed */
+    text-align: left;
+    outline: none;
+    font-size: 1.05rem; /* Adjusted size */
+    font-weight: 500;
+    transition: background-color 0.2s ease;
+    display: block;
+}
+
+.accordion-button:hover {
+    background-color: var(--medium-gray);
+}
+
+.accordion-content {
+    padding: 0 var(--spacing-unit) var(--spacing-unit) var(--spacing-unit);
+    background-color: var(--white);
+    display: none;
+    overflow: hidden;
+}
+
+.stats-charts-container {
+    gap: var(--spacing-unit);
+    padding-top: var(--spacing-unit);
+}
+
+.chart-container-accordion {
+    padding: var(--spacing-unit);
+    border: 1px solid #f0f0f0; /* Lighter border */
+    border-radius: var(--border-radius);
+    background-color: var(--white);
+    height: 320px; /* Increased height slightly */
+    position: relative;
+}
+
+.chart-container-accordion h3 {
+    font-size: 1rem;
+    margin-bottom: calc(var(--spacing-unit) * 0.75);
+    text-align: center;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.chart-container-accordion canvas {
+    max-height: 260px; /* Adjusted max height */
+}
+/* Styles pour la barre de navigation (Améliorés) */
+.navbar {
+    background-color: var(--primary-color); /* Utilise la variable */
+    padding: var(--spacing-unit) calc(var(--spacing-unit) * 1.5); /* Plus de padding */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--box-shadow-sm); /* Utilise la variable */
+    border-bottom: 1px solid rgba(0,0,0,0.05); /* Ligne subtile en bas */
+}
+.navbar .logo {
+    font-size: 1.6em; /* Légèrement plus grand */
+    font-weight: bold;
+    color: var(--honey-brown-dark); /* Utilise la variable */
+}
+.navbar ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center; /* Aligner verticalement les éléments */
+}
+.navbar ul li {
+    margin-left: 20px;
+}
+/* Style pour le texte simple (Bonjour, utilisateur) */
+.navbar ul li span {
+     padding: 5px 10px; /* Consistance avec les boutons/liens */
+     /* Autres styles si nécessaire */
+}
+.navbar ul li a, .navbar ul li button {
+    text-decoration: none;
+    color: var(--honey-brown-dark); /* Utilise la variable */
+    font-weight: 500; /* Moins gras */
+    cursor: pointer;
+    background: none;
+    border: none;
+    font-size: 1em;
+    font-family: inherit;
+    padding: 8px 15px; /* Padding augmenté */
+    border-radius: var(--border-radius);
+    transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out; /* Transition plus rapide */
+}
+ .navbar ul li button:hover, .navbar ul li a:hover {
+    color: var(--white);
+    background-color: var(--primary-hover-color); /* Utilise la variable */
+}
+
+/* Styles pour la section Hero (accueil.html) */
+.hero {
+    text-align: center;
+    padding: 80px 20px; /* Padding augmenté */
+    background: linear-gradient(to bottom, var(--honey-sand), #F0E68C); /* Dégradé sable vers crème */
+    color: var(--honey-brown-dark); /* Texte brun foncé */
+    text-shadow: none; /* Supprimer l'ombre portée */
+    margin-bottom: calc(var(--spacing-unit) * 2); /* Plus d'espace */
+    border-bottom: 2px solid var(--primary-color); /* Bordure jaune en bas */
+}
+.hero h1 {
+    font-size: 3.2em; /* Encore plus grand */
+    margin-bottom: 20px;
+    font-weight: 600;
+    color: var(--honey-brown-dark);
+}
+.hero p {
+    font-size: 1.3em; /* Plus grand */
+    max-width: 700px; /* Limiter largeur */
+    margin-left: auto;
+    margin-right: auto;
+    color: var(--honey-brown-dark);
+    opacity: 0.9; /* Légère transparence */
+}
+
+/* Styles pour les modales (déplacés depuis accueil.html) */
+/* Note: Ces styles ne s'appliqueront que si les modales sont présentes sur la page */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    /* Définir --rgb-honey-brown-dark pour l'utiliser dans rgba() */
+    --rgb-honey-brown-dark: 88, 62, 46;
+    background-color: rgba(var(--rgb-honey-brown-dark), 0.6); /* Fond brun foncé semi-transparent */
+    padding-top: 60px; /* Moins d'espace en haut */
+    backdrop-filter: blur(4px); /* Flou légèrement augmenté */
+}
+.modal-content {
+    background-color: var(--honey-cream); /* Fond crème comme le body */
+    margin: 5% auto;
+    padding: calc(var(--spacing-unit) * 2); /* Padding basé sur variable */
+    border: 1px solid var(--honey-yellow-darker); /* Bordure jaune foncé */
+    width: 90%;
+    max-width: 400px; /* Légèrement plus étroit */
+    position: relative;
+    border-radius: calc(var(--border-radius) * 2); /* Plus arrondi */
+    box-shadow: 0 8px 25px rgba(0,0,0,0.15); /* Ombre plus prononcée */
+    animation: fadeInModal 0.3s ease-out; /* Animation d'apparition */
+}
+
+@keyframes fadeInModal {
+  from { opacity: 0; transform: scale(0.95); } /* Animation scale */
+  to { opacity: 1; transform: scale(1); }
+}
+ .modal-content h2 {
+    text-align: center;
+    margin-bottom: calc(var(--spacing-unit) * 1.5); /* Espace basé sur variable */
+    color: var(--honey-brown-dark); /* Titre brun foncé */
+    font-weight: 600; /* Plus gras */
+ }
+.close-btn {
+    color: #aaa;
+    position: absolute;
+    top: 15px;
+    right: 25px;
+    font-size: 35px;
+    font-weight: 500;
+    cursor: pointer;
+    line-height: 1;
+}
+.close-btn:hover,
+.close-btn:focus {
+    color: black;
+    text-decoration: none;
+}
+.modal form label {
+    display: block;
+    margin-bottom: 0.5rem; /* Espace basé sur variable */
+    font-weight: 500; /* Moins gras */
+    color: var(--honey-brown-dark); /* Label brun foncé */
+}
+.modal form input[type="text"],
+.modal form input[type="password"] {
+    display: block;
+    width: 100%; /* Utiliser 100% et box-sizing */
+    padding: 0.75rem; /* Padding augmenté */
+    margin-bottom: var(--spacing-unit); /* Espace basé sur variable */
+    border: 1px solid var(--honey-yellow-darker); /* Bordure jaune foncé */
+    border-radius: var(--border-radius);
+    background-color: var(--white); /* Fond blanc */
+    transition: border-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+.modal form input[type="text"]:focus,
+.modal form input[type="password"]:focus {
+    border-color: var(--honey-brown-light); /* Bordure focus brun clair */
+    background-color: var(--white);
+    /* Définir --rgb-primary-color pour l'ombre focus */
+    --rgb-primary-color: 255, 195, 0; /* Jaune miel en RGB */
+    box-shadow: 0 0 0 0.2rem rgba(var(--rgb-primary-color), 0.25);
+    outline: none;
+}
+ .modal form button {
+    padding: 0.75rem 1.25rem;
+    background-color: var(--secondary-color); /* Bouton brun clair */
+    border: none;
+    color: var(--white); /* Texte blanc */
+    cursor: pointer;
+    width: 100%;
+    font-size: 1.05em;
+    font-weight: 500;
+    border-radius: var(--border-radius);
+    transition: background-color 0.2s ease-in-out, transform 0.1s ease;
+    margin-top: 0.5rem;
+ }
+ .modal form button:hover {
+     background-color: var(--secondary-hover-color); /* Hover brun plus foncé */
+ }
+ .modal form button:active {
+     transform: scale(0.98);
+ }
+ .form-error { /* Style pour les erreurs (une seule définition) */
+     color: var(--danger-color); /* Utiliser variable CSS */
+     text-align: center;
+     margin-top: 15px;
+     font-weight: 500; /* Moins gras */
+ }
+ /* Fin des styles ajoutés/modifiés */

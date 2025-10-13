@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Rejoindre une partie - Honey Game{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <h2>Rejoindre une partie existante</h2>
+    <p>Entrez l'identifiant de la partie pour continuer.</p>
+</div>
+
+<div class="action-section">
+    <form action="{{ url_for('choose_role') }}" method="post">
+        <input type="text" name="game_id" placeholder="Identifiant de la partie" required>
+        <button type="submit" class="btn btn-success btn-lg">Rejoindre</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if action=='create' %}Créer une Partie - Honey Game{% else %}Rejoindre une Partie - Honey Game{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="form-container"> {# Added container for better styling #}
+  <h2>{% if action=='create' %}Configurer une Nouvelle Partie{% else %}Rejoindre une Partie{% endif %}</h2>
+
+  {% if error %}
+    <div class="alert alert-danger" role="alert"> {# Improved error display #}
+      {{ error }}
+    </div>
+  {% endif %}
+
+  {% if action=='create' %}
+    <form method="post" action="{{ url_for('join_create', action='create') }}" class="styled-form"> {# Added class #}
+      <div class="form-group"> {# Group label and input #}
+        <label for="game_id">Nom de la partie :</label>
+        <input type="text" name="game_id" id="game_id" required placeholder="Ex: MaPartie123">
+        <small class="form-text text-muted">Choisissez un nom unique pour votre partie.</small> {# Help text #}
+      </div>
+
+      <div class="form-group">
+        <label for="duration">Durée (semaines) :</label>
+        <input type="number" name="duration" id="duration" min="5" value="20" required> {# Default value, min weeks #}
+         <small class="form-text text-muted">Nombre de semaines que durera la simulation (min 5).</small>
+      </div>
+
+      <div class="form-group">
+        <label for="role">Votre rôle :</label>
+        <select name="role" id="role">
+          <option value="retailer">Retailer (Détaillant)</option>
+          <option value="wholesaler">Wholesaler (Grossiste)</option>
+          <option value="distributor">Distributor (Distributeur)</option>
+          <option value="factory">Factory (Fabricant)</option>
+        </select>
+         <small class="form-text text-muted">Choisissez le rôle que vous allez incarner.</small>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg">Créer et Démarrer</button> {# Larger button #}
+    </form>
+
+  {% else %}
+    <!-- Join game section - Placeholder -->
+    <div class="alert alert-info" role="alert">
+      La fonctionnalité pour rejoindre une partie existante sera bientôt disponible.
+    </div>
+     <a href="{{ url_for('index') }}" class="btn btn-secondary">Retour à l'accueil</a>
+  {% endif %}
+
+   <div class="back-link"> {# Consistent back link #}
+       <a href="{{ url_for('index') }}">&larr; Retour à l'accueil</a>
+   </div>
+</div>
+{% endblock %}

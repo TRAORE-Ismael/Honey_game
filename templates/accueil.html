@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienvenue - Honey Game (Thème Miel)</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+        body {
+            font-family: sans-serif;
+            background-color: #FFF8DC; /* Couleur crème/miel clair */
+            margin: 0;
+            padding: 0;
+            color: #583E2E; /* Brun foncé pour le texte */
+        }
+        /* Styles Navbar et Modales sont maintenant dans styles.css */
+        .hero {
+            text-align: center;
+            padding: 60px 20px; /* Augmentation padding */
+            /* Utilisation d'une couleur de fond en attendant une image */
+            background-color: #F4A460; /* Couleur sable/miel */
+            /* background: url('URL_IMAGE_MIEL_ABEILLES') no-repeat center center; */
+            background-size: cover;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.6); /* Ombre portée plus prononcée */
+            margin-bottom: 30px; /* Espace après le hero */
+        }
+        .hero h1 {
+            font-size: 3em; /* Taille augmentée */
+            margin-bottom: 15px;
+        }
+        .hero p {
+            font-size: 1.2em; /* Taille augmentée */
+        }
+        .content {
+            padding: 20px;
+            text-align: center;
+            max-width: 800px; /* Limite largeur contenu */
+            margin: 0 auto; /* Centrer contenu */
+        }
+        .content h2 {
+            color: #D2691E; /* Couleur chocolat/brun */
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+{% extends "base.html" %} {# Assurez-vous que base.html est au bon endroit (honey_game/templates) #}
+
+{% block content %}
+
+<!-- La barre de navigation est maintenant dans base.html -->
+
+<div class="hero">
+    <h1>Optimisez votre chaîne logistique !</h1>
+    <p>Jouez à Honey Game et comprenez l'effet coup de fouet.</p>
+    <!-- Vous pouvez ajouter une vraie image ici -->
+    <!-- <img src="{{ url_for('static', filename='images/honey_banner.jpg') }}" alt="Miel et Abeilles" style="width:100%; max-height: 400px; object-fit: cover;"> -->
+</div>
+
+<div class="content">
+   
+    <p>Simulez une chaîne d'approvisionnement, prenez des décisions stratégiques et analysez les résultats pour mieux comprendre les dynamiques complexes comme l'effet coup de fouet (bullwhip effect).</p>
+    <p>Connectez-vous ou inscrivez-vous pour créer ou rejoindre une partie.</p>
+</div>
+
+<!-- Modale Connexion -->
+<div id="loginModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('loginModal')">&times;</span>
+        <h2>Connexion</h2>
+        <!-- Afficher les messages flash ici -->
+        {% with messages = get_flashed_messages(category_filter=["login_error", "login_success", "info"]) %}
+            {% if messages %}
+                {% for message in messages %}
+                     <p class="form-error" style="color: {% if 'success' in message or 'info' in message %}green{% else %}red{% endif %};">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <form action="{{ url_for('login') }}" method="post" id="loginForm">
+            <label for="login-username">Nom d'utilisateur:</label>
+            <input type="text" id="login-username" name="username" required>
+            <label for="login-password">Mot de passe:</label>
+            <input type="password" id="login-password" name="password" required>
+            <button type="submit">Se connecter</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modale Inscription -->
+<div id="registerModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal('registerModal')">&times;</span>
+        <h2>Inscription</h2>
+         <!-- Afficher les messages flash ici -->
+        {% with messages = get_flashed_messages(category_filter=["register_error"]) %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="form-error">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        <form action="{{ url_for('register') }}" method="post" id="registerForm">
+            <label for="register-username">Nom d'utilisateur:</label>
+            <input type="text" id="register-username" name="username" required>
+            <label for="register-password">Mot de passe:</label>
+            <input type="password" id="register-password" name="password" required>
+            <button type="submit">S'inscrire</button>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+{{ super() }} {# Inclure les scripts de base.html si nécessaire #}
+<script>
+    // Les fonctions openModal/closeModal sont maintenant dans base.html
+
+    // Fermer la modale si on clique en dehors du contenu de la modale
+    // Garder cette logique ici car les modales sont définies ici.
+    window.addEventListener('click', function(event) {
+        const loginModal = document.getElementById('loginModal');
+        const registerModal = document.getElementById('registerModal');
+        if (event.target == loginModal) {
+            closeModal('loginModal'); // closeModal doit être défini globalement (dans base.html)
+        }
+        if (event.target == registerModal) {
+            closeModal('registerModal'); // closeModal doit être défini globalement (dans base.html)
+        }
+    });
+
+    // Garder la modale ouverte s'il y a un message flash (erreur)
+    {% if get_flashed_messages(category_filter=["login_error"]) %}
+        openModal('loginModal'); // openModal doit être défini globalement (dans base.html)
+    {% endif %}
+     {% if get_flashed_messages(category_filter=["login_success", "info"]) %} {# Aussi pour les succès/infos sur la modale login #}
+        openModal('loginModal');
+    {% endif %}
+    {% if get_flashed_messages(category_filter=["register_error"]) %}
+        openModal('registerModal'); // openModal doit être défini globalement (dans base.html)
+    {% endif %}
+
+</script>
+{% endblock %}
+
+</body>
+</html>

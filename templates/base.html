@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Honey Game{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <!-- Consider adding Favicon links here -->
+</head>
+<body>
+  <div class="page-wrapper"> {# Added wrapper for footer positioning #}
+    <header class="site-header"> {# Changed class name #}
+      <div class="container"> {# Wrap header content #}
+        <!-- <h1>Honey Game Simulation</h1> Supprimé, le logo dans la navbar sert de titre -->
+
+        <!-- Barre de Navigation Dynamique -->
+        <nav class="navbar"> {# Utiliser les styles de accueil.html ou définir ici #}
+          <div class="logo">Honey Game </div> {# Ou utiliser le h1 comme logo ? #}
+          <ul>
+            {% if session.user_id %}
+              {# Utilisateur connecté #}
+              <li><span style="color: #583E2E; font-weight: bold; padding: 5px 10px;">Bonjour, {{ session.user_id }}</span></li>
+              <li><a href="{{ url_for('index') }}">Jouer</a></li> {# Lien vers la page de jeu #}
+              <li><a href="{{ url_for('about') }}">À propos</a></li>
+              <li><a href="{{ url_for('contact') }}">Contact</a></li>
+              <li><a href="{{ url_for('logout') }}">Déconnexion</a></li>
+            {% else %}
+              {# Utilisateur non connecté #}
+              <li><button id="loginBtnBase" onclick="openModal('loginModal')">Connexion</button></li> {# ID unique si besoin #}
+              <li><button id="registerBtnBase" onclick="openModal('registerModal')">S'inscrire</button></li> {# ID unique si besoin #}
+              <li><a href="{{ url_for('about') }}">À propos</a></li>
+              <li><a href="{{ url_for('contact') }}">Contact</a></li>
+            {% endif %}
+          </ul>
+        </nav>
+        {# Note: Les styles .navbar, .logo etc. doivent être dans styles.css ou définis ici #}
+        {# Note: Les fonctions openModal() doivent être définies globalement ou dans chaque page #}
+      </div>
+    </header>
+
+    <main class="main-content container"> {# Added class and container #}
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer"> {# Changed class name #}
+       <div class="container"> {# Wrap footer content #}
+        <p>&copy; {{ current_time.year }} GMSI Student. Tous droits réservés.</p> {# Dynamic year #}
+      </div>
+    </footer>
+  </div> {# End page-wrapper #}
+
+  <!-- JavaScript files -->
+  <!-- Chart.js is loaded within specific templates now -->
+  <!-- <script src="{{ url_for('static', filename='main.js') }}"></script> --> {# Keep if main.js has global functions #}
+  {% block scripts %}
+    {# Script pour gérer l'ouverture des modales depuis la barre de nav de base #}
+    {# Ce script est nécessaire si les boutons Connexion/Inscription sont dans base.html #}
+    {# et que les modales sont définies dans accueil.html (ou ailleurs) #}
+    {# Une meilleure approche serait de définir les modales aussi dans base.html si elles sont globales #}
+    <script>
+      // Assurez-vous que ces fonctions existent là où elles sont appelées
+      // Si les modales sont uniquement sur accueil.html, ces boutons ne fonctionneront
+      // que sur cette page, sauf si le JS est aussi dans base.html.
+      function openModal(modalId) {
+          const modal = document.getElementById(modalId);
+          if(modal) modal.style.display = 'block';
+          // Peut nécessiter une logique plus complexe si les modales ne sont pas sur la page actuelle
+      }
+      function closeModal(modalId) {
+           const modal = document.getElementById(modalId);
+           if(modal) modal.style.display = 'none';
+      }
+
+      // Attacher les écouteurs si les boutons existent sur la page actuelle
+      const loginBtnBase = document.getElementById('loginBtnBase');
+      const registerBtnBase = document.getElementById('registerBtnBase');
+
+      if(loginBtnBase) {
+          loginBtnBase.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openModal('loginModal'); // Assurez-vous que loginModal existe sur la page
+          });
+      }
+      if(registerBtnBase) {
+          registerBtnBase.addEventListener('click', (e) => {
+              e.stopPropagation();
+              openModal('registerModal'); // Assurez-vous que registerModal existe sur la page
+          });
+      }
+    </script>
+  {% endblock %} {# Allow adding page-specific scripts #}
+</body>
+</html>

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block title %}Choisir votre rôle - Honey Game{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <h2>Créer une nouvelle partie</h2>
+    <p>Partie créée avec l'identifiant : <strong>{{ game_id }}</strong></p>
+    <p>Choisissez votre rôle et entrez votre pseudonyme pour commencer.</p>
+</div>
+
+<div class="action-section">
+    <form action="{{ url_for('join') }}" method="post">
+        <input type="hidden" name="game_id" value="{{ game_id }}">
+        <input type="text" name="nickname" placeholder="Pseudonyme" required>
+        <select name="role" required>
+            <option value="" disabled selected>Choisir un rôle disponible</option>
+            {% for role in available_roles %}
+            <option value="{{ role }}">{{ role.capitalize() }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="btn btn-success btn-lg">Rejoindre la partie</button>
+    </form>
+</div>
+{% endblock %}

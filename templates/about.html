@@ -1,0 +1,22 @@
+{% extends "base.html" %} {# Adaptez si vous n'utilisez pas base.html ou si le nom est différent #}
+
+{% block title %}À Propos - Honey Game {% endblock %}
+
+{% block content %}
+<div class="container"> {# Utilisez une classe container si définie dans votre CSS #}
+    <h1>À Propos de Honey Game</h1>
+    <p>Honey Game est une adaptation thématique du célèbre Beer Distribution Game, revisitée avec un univers ludique autour du miel et des abeilles.</p>
+    <p>Le jeu original a été développé dans les années 1960 au MIT Sloan School of Management pour démontrer plusieurs principes clés de la gestion de la chaîne d'approvisionnement.</p>
+    <p>Il illustre notamment l'effet coup de fouet (bullwhip effect), où de petites variations dans la demande du consommateur final peuvent s'amplifier considérablement en remontant la chaîne logistique.</p>
+    <p>Le coût unitaire du stock et backlog valent respectivement 5$ et 25$ et le jeu se deéroulera au minimum sur 5 semaines. on commencera avec des stocks et commandes constant au début  </p>
+    <p>Utilisez cette simulation pour :</p>
+    
+    <ul>
+        <li>Comprendre les défis de la coordination dans une chaîne logistique.</li>
+        <li>Visualiser l'impact des délais de livraison et d'information.</li>
+        <li>Tester différentes stratégies de commande.</li>
+        <li>Apprendre par l'expérience !</li>
+    </ul>
+    <p><a href="{{ url_for('accueil') }}">Retour à l'accueil</a></p> {# Lien retour #}
+</div>
+{% endblock %}

@@ -1,0 +1,562 @@
+{% extends "base.html" %}
+
+{% block title %}Jeu en cours - Honey Game{% endblock %}
+
+{% block content %}
+{# Use initial_game_state passed from the route for initial rendering #}
+{% set game_data = initial_game_state.roles[current_player_role] %} {# Data for the current player #}
+{% set all_roles_data = initial_game_state.roles %} {# Data for all roles #}
+
+<div class="top-bar">
+  <ul>
+    {# Iterate through all roles to display their nicknames #}
+    {% for role_name, role_data in all_roles_data.items() %}
+      <li id="top-bar-{{ role_name }}" {% if role_name == current_player_role %}class="active"{% endif %}>
+        {{ role_name.capitalize() }} (<span class="nickname-{{ role_name }}">{{ role_data.nickname or 'Non assigné' }}</span>)
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+
+<div class="dashboard">
+  <!-- Colonne 1 : Indicateurs liés aux commandes en aval -->
+  <div class="column">
+    <div class="block">
+      <h3>Customer Order</h3>
+      <p class="customer-order">{{ game_data.customer_order or 0 }}</p>
+      <small>(Demande reçue cette semaine)</small>
+    </div>
+    <div class="block">
+      <h3>Outgoing Transport</h3>
+      <p class="outgoing-transport">{{ game_data.outgoing or 0 }}</p>
+      <small>(Expédié semaine prochaine)</small>
+    </div>
+  </div>
+
+  <!-- Colonne 2 : Informations sur la semaine et coûts -->
+  <div class="column">
+    <div class="block">
+      <h3 class="current-week">Semaine : {{ [initial_game_state.week - 1, game_data.duration] | min }} / {{ game_data.duration }}</h3> {# Use week from overall state, ensure current week doesn't exceed duration #}
+      <div class="costs">
+        <div class="pie-chart">
+          <p class="week-cost">{{ game_data.week_cost }} $</p>
+          <p>(Coût de la semaine) <span id="weekCostAlert" class="cost-alert" style="display: none; color: red; font-weight: bold;">!</span></p> {# Indicateur d'alerte simple #}
+        </div>
+        <div class="pie-chart">
+          <p class="current-cost">{{ game_data.current_cost }} $</p>
+          <p>(Coût cumulé)</p>
+        </div>
+      </div>
+      {# --- Ajout des Jauges --- #}
+      <div class="gauge-charts-container" style="display: flex; justify-content: space-around; margin-top: 15px;">
+        <div class="gauge-chart" style="width: 45%; text-align: center;">
+          <canvas id="weekCostGauge" height="100"></canvas> {# Ajuster height si besoin #}
+          <small>Coût Semaine</small>
+        </div>
+        <div class="gauge-chart" style="width: 45%; text-align: center;">
+          <canvas id="cumulativeCostGauge" height="100"></canvas> {# Ajuster height si besoin #}
+          <small>Coût Cumulé</small>
+        </div>
+      </div>
+      {# --- Fin Ajout des Jauges --- #}
+    </div>
+  </div>
+
+  <!-- Colonne 3 : Stock et livraison entrante -->
+  <div class="column">
+    <div class="block">
+      <h3>Inventaire</h3>
+      <div style="display: flex; justify-content: space-around; text-align: center;">
+        <div>
+          <h4>Stock</h4>
+          <p class="stock">{{ game_data.stock }}</p>
+          <small>(Disponible)</small>
+        </div>
+        <div>
+          <h4>Backlog</h4>
+          <p class="backlog">{{ game_data.backlog or 0 }}</p>
+          <small>(En attente)</small>
+        </div>
+      </div>
+    </div>
+    <div class="block">
+      {% if current_player_role == 'factory' %} {# Check current player's role #}
+        <h3>Pipeline de Production</h3>
+        <div style="display: flex; justify-content: space-around; text-align: center;">
+          <div>
+            <h4> Phase 2</h4>
+            <p class="production-step1">{{ game_data.production_step1 or 0 }}</p>
+            <small>(Fin de Production)</small>
+          </div>
+          <div>
+            <h4>Phase 1</h4>
+            <p class="production-step2">{{ game_data.production_step2 or 0 }}</p>
+            <small>(En cours...)</small>
+          </div>
+        </div>
+      {% else %}
+        <h3>Incoming Delivery</h3>
+        <p class="incoming-delivery">{{ game_data.incoming_week_1 or 0 }}</p>
+        <small>(Livraison prévue semaine prochaine)</small>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="order-form">
+  {% if game_data.error %}
+    <p style="color:red; text-align: center;">{{ game_data.error }}</p>
+  {% endif %}
+   {% if initial_game_state.week <= game_data.duration %} {# Use overall week #}
+    <h3>New Order / Production</h3>
+    <form action="{{ url_for('place_order') }}" method="post">
+      <input type="number" name="order" min="0" required placeholder="Quantité">
+      <button type="submit" class="btn" id="submit-order-btn" disabled>En attente des joueurs...</button> {# Disabled initially #}
+    </form>
+  {% else %}
+    <h3>La partie est terminée !</h3>
+     <a href="{{ url_for('results') }}" class="btn">Voir les résultats</a>
+  {% endif %}
+</div>
+
+<!-- MODIFIED: Added Stats Accordion Section -->
+<div class="stats-accordion">
+  <button class="accordion-button">Statistiques pour {{ current_player_role.capitalize() }} ▼</button> {# Use current player role #}
+  <div class="accordion-content">
+    <div class="stats-charts-container">
+      <div class="chart-container-accordion">
+        <h3>Stock vs Semaine</h3>
+        <canvas id="stockChart"></canvas>
+      </div>
+      <div class="chart-container-accordion">
+        <h3>Demande Reçue vs Semaine</h3>
+        <canvas id="demandChart"></canvas>
+      </div>
+      <div class="chart-container-accordion">
+        <h3>Coût Cumulé vs Semaine</h3>
+        <canvas id="cumulativeCostChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Inclure Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Inclure Socket.IO client -->
+<script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+
+<script>
+  // MODIFIED: Added Stats Accordion Logic
+  const accordionButton = document.querySelector('.accordion-button');
+  const accordionContent = document.querySelector('.accordion-content');
+  let chartsCreated = false; // Flag to create charts only once
+  let stockChartInstance = null;
+  let demandChartInstance = null;
+  let cumulativeCostChartInstance = null;
+  let weekCostGaugeInstance = null; // Ajout pour jauge coût semaine
+  let cumulativeCostGaugeInstance = null; // Ajout pour jauge coût cumulé
+
+  // Inject history data and initial state from Flask
+  const gameHistory = {{ game_history | tojson | safe }};
+  const initialGameState = {{ initial_game_state | tojson | safe }};
+  const playerRole = {{ current_player_role | tojson | safe }}; // Use current_player_role passed from Flask
+
+  // Prepare data for charts (only if history is available)
+  let weeks, stockData, demandData, cumulativeCostData, weekLabels;
+  if (gameHistory && gameHistory.length > 0) {
+      weeks = gameHistory.map(item => item.week); // Includes week 0
+      stockData = gameHistory.map(item => item.roles[playerRole].inventory);
+      demandData = gameHistory.map(item => item.roles[playerRole].demand_received);
+      cumulativeCostData = gameHistory.map(item => item.roles[playerRole].cumulative_cost);
+      weekLabels = weeks.map(String); // Use only week numbers as strings
+  } else {
+      // Handle case where history might be empty initially (shouldn't happen with week 0)
+      weeks = [];
+      stockData = [];
+      demandData = [];
+      cumulativeCostData = [];
+      weekLabels = [];
+  }
+
+
+  function createCharts() {
+    if (!chartsCreated && gameHistory && gameHistory.length > 0) { // Only create if not already created and data exists
+        // Destroy existing charts if they somehow exist (safety measure)
+        if (stockChartInstance) stockChartInstance.destroy();
+        if (demandChartInstance) demandChartInstance.destroy();
+        if (cumulativeCostChartInstance) cumulativeCostChartInstance.destroy();
+
+        // Stock Chart
+        const stockCtx = document.getElementById('stockChart').getContext('2d');
+        stockChartInstance = new Chart(stockCtx, {
+          type: 'line',
+          data: { labels: weekLabels, datasets: [{ label: 'Stock Fin de Semaine', data: stockData, borderColor: 'rgb(75, 192, 192)', tension: 0.1 }] },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, title: { display: true, text: 'Unités'}}, x: { title: { display: true, text: 'Semaine'}}} }
+        });
+
+        // Demand Chart
+        const demandCtx = document.getElementById('demandChart').getContext('2d');
+        demandChartInstance = new Chart(demandCtx, {
+          type: 'line', // Changé de 'bar' à 'line'
+          data: { labels: weekLabels, datasets: [{ label: 'Demande Reçue', data: demandData, backgroundColor: 'rgba(255, 159, 64, 0.5)', borderColor: 'rgb(255, 159, 64)' }] },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, title: { display: true, text: 'Unités'}}, x: { title: { display: true, text: 'Semaine'}}} }
+        });
+
+        // Cumulative Cost Chart
+        const cumulativeCostCtx = document.getElementById('cumulativeCostChart').getContext('2d');
+        cumulativeCostChartInstance = new Chart(cumulativeCostCtx, {
+          type: 'line',
+          data: { labels: weekLabels, datasets: [{ label: 'Coût Cumulé', data: cumulativeCostData, borderColor: 'rgb(255, 99, 132)', tension: 0.1 }] },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, title: { display: true, text: 'Coût ($)'}}, x: { title: { display: true, text: 'Semaine'}}} }
+        });
+        chartsCreated = true; // Set flag
+    }
+  }
+
+  accordionButton.addEventListener('click', () => {
+    accordionContent.style.display = accordionContent.style.display === 'block' ? 'none' : 'block';
+    accordionButton.textContent = accordionContent.style.display === 'block' ? `Statistiques pour ${playerRole.charAt(0).toUpperCase() + playerRole.slice(1)} ▲` : `Statistiques pour ${playerRole.charAt(0).toUpperCase() + playerRole.slice(1)} ▼`;
+    if (accordionContent.style.display === 'block') {
+      createCharts(); // Create charts when accordion opens (if not already created)
+    }
+  });
+// Initially hide the content
+accordionContent.style.display = 'none';
+
+// --- Fonctions pour les Jauges ---
+function createOrUpdateGauge(canvasId, instance, currentValue, maxValue, label, alertThreshold) {
+    const ctx = document.getElementById(canvasId)?.getContext('2d');
+    if (!ctx) return; // Ne rien faire si le canvas n'existe pas
+
+    const percentage = Math.min(100, Math.max(0, (currentValue / maxValue) * 100));
+    const dataValue = currentValue; // Valeur actuelle
+    const remainingValue = Math.max(0, maxValue - dataValue); // Valeur restante pour compléter la jauge
+
+    // Définir la couleur en fonction du seuil d'alerte
+    let gaugeColor = 'rgb(54, 162, 235)'; // Bleu par défaut
+    if (alertThreshold !== null && currentValue > alertThreshold) {
+        gaugeColor = 'rgb(255, 99, 132)'; // Rouge si seuil dépassé
+    }
+
+    const data = {
+        // labels: [label, ''], // Optionnel: pour légende
+        datasets: [{
+            data: [dataValue, remainingValue],
+            backgroundColor: [
+                gaugeColor, // Couleur pour la valeur actuelle
+                'rgb(220, 220, 220)' // Gris pour la partie restante/vide
+            ],
+            borderColor: [ // Optionnel: bordures
+                 gaugeColor,
+                'rgb(220, 220, 220)'
+            ],
+            borderWidth: 1,
+            circumference: 180, // Demi-cercle
+            rotation: -90, // Commence en bas
+        }]
+    };
+
+    const options = {
+        responsive: true,
+        maintainAspectRatio: true, // Peut nécessiter ajustement CSS de la hauteur du canvas
+        aspectRatio: 2, // Pour un demi-cercle, ratio largeur/hauteur
+        plugins: {
+            legend: { display: false }, // Cache la légende par défaut
+            tooltip: { enabled: false } // Cache les tooltips par défaut
+        },
+        cutout: '70%' // Crée l'effet doughnut/jauge
+    };
+
+    if (instance) {
+        // Mettre à jour le graphique existant
+        instance.data.datasets[0].data = [dataValue, remainingValue];
+        instance.data.datasets[0].backgroundColor[0] = gaugeColor;
+         instance.data.datasets[0].borderColor[0] = gaugeColor;
+        instance.update();
+    } else {
+        // Créer un nouveau graphique
+        return new Chart(ctx, {
+            type: 'doughnut',
+            data: data,
+            options: options
+        });
+    }
+    return instance; // Retourne l'instance (inchangée si mise à jour)
+}
+
+// Fonction pour mettre à jour les deux jauges
+function updateAllGauges(playerData) {
+    // Définir les valeurs maximales (à ajuster selon la logique du jeu/difficulté)
+    const MAX_WEEKLY_COST = 500; // Exemple
+    const MAX_CUMULATIVE_COST = 10000; // Exemple (MAX_WEEKLY_COST * duration)
+    const WEEKLY_ALERT_THRESHOLD = 200; // Exemple de seuil d'alerte
+
+    weekCostGaugeInstance = createOrUpdateGauge(
+        'weekCostGauge',
+        weekCostGaugeInstance,
+        playerData.week_cost,
+        MAX_WEEKLY_COST,
+        'Coût Semaine',
+        WEEKLY_ALERT_THRESHOLD // Seuil d'alerte pour coût semaine
+    );
+    cumulativeCostGaugeInstance = createOrUpdateGauge(
+        'cumulativeCostGauge',
+        cumulativeCostGaugeInstance,
+        playerData.current_cost,
+        MAX_CUMULATIVE_COST,
+        'Coût Cumulé',
+        null // Pas de seuil d'alerte défini pour le coût cumulé ici
+    );
+}
+
+
+  // --- Helper Functions ---
+  function checkAllPlayersPresent(gameState) {
+    if (!gameState || !gameState.roles) return false;
+    return Object.values(gameState.roles).every(role => role.nickname); // Check if every role has a nickname
+  }
+
+  function canPlayerOrder(gameState, currentPlayerRole) {
+    if (!gameState || !gameState.roles || !currentPlayerRole) return false;
+
+    const allPresent = checkAllPlayersPresent(gameState);
+    if (!allPresent) return false; // Cannot order if not all players are present
+
+    const currentPlayer = gameState.roles[currentPlayerRole];
+    if (!currentPlayer || !currentPlayer.is_human) return false; // Only human players place orders via UI
+
+    // SUPPRIMÉ : Logique incorrecte qui forçait à attendre le fournisseur (upstream)
+    // Le bouton doit être actif dès que tous les joueurs sont présents.
+    // Le serveur gère l'attente de toutes les commandes humaines.
+    /*
+    const upstreamRoleMap = { ... };
+    const upstreamRole = upstreamRoleMap[currentPlayerRole];
+    if (upstreamRole) {
+        const upstreamPlayer = gameState.roles[upstreamRole];
+        if (upstreamPlayer && upstreamPlayer.is_human && !upstreamPlayer.has_ordered_this_turn) {
+            console.log(`Player ${currentPlayerRole} must wait for ${upstreamRole}`); // Log supprimé
+            return false;
+        }
+    }
+    */
+
+    // If all checks pass
+    return true;
+  }
+
+
+  // --- SocketIO ---
+  var socket = io();
+  socket.on('connect', function() {
+    console.log('Connected to SocketIO');
+    // Optionally emit an event to join the specific game room if not handled by server-side session
+    // socket.emit('join', { room: '{{ session.get("game_id") }}' });
+  });
+
+  socket.on('game_update', function(game_state) { // Make sure game_state includes is_human and has_ordered_this_turn for each role
+    console.log('Received game update:', game_state);
+
+    // Update Top Bar Nicknames
+    for (const roleName in game_state.roles) {
+        const nicknameSpan = document.querySelector(`.nickname-${roleName}`);
+        if (nicknameSpan) {
+            nicknameSpan.textContent = game_state.roles[roleName].nickname || 'Non assigné';
+        }
+    }
+
+    // Update Dashboard for the current player
+    const currentPlayerData = game_state.roles[playerRole];
+    if (currentPlayerData) {
+        document.querySelector('.customer-order').textContent = currentPlayerData.customer_order || 0;
+        document.querySelector('.outgoing-transport').textContent = currentPlayerData.outgoing || 0;
+        document.querySelector('.current-week').textContent = `Semaine : ${Math.min(game_state.week - 1, currentPlayerData.duration)} / ${currentPlayerData.duration}`; // Ensure current week doesn't exceed duration
+        const weekCostElement = document.querySelector('.week-cost');
+        const weekCostAlertElement = document.getElementById('weekCostAlert');
+        if (weekCostElement) weekCostElement.textContent = `${currentPlayerData.week_cost} $`;
+        // Afficher/Masquer l'alerte coût semaine
+        if (weekCostAlertElement) {
+            const WEEKLY_ALERT_THRESHOLD = 200; // Doit être cohérent avec la jauge
+            weekCostAlertElement.style.display = currentPlayerData.week_cost > WEEKLY_ALERT_THRESHOLD ? 'inline' : 'none';
+        }
+        document.querySelector('.current-cost').textContent = `${currentPlayerData.current_cost} $`;
+        document.querySelector('.stock').textContent = currentPlayerData.stock;
+        document.querySelector('.backlog').textContent = currentPlayerData.backlog || 0;
+
+        if (playerRole === 'factory') {
+          // Update production pipeline steps using the correct variables and selectors
+          const step1Element = document.querySelector('.production-step1');
+          const step2Element = document.querySelector('.production-step2');
+          if(step1Element) step1Element.textContent = currentPlayerData.production_step1 || 0;
+          if(step2Element) step2Element.textContent = currentPlayerData.production_step2 || 0;
+        } else {
+          // Update incoming delivery for non-factory roles
+          const incomingDelivery = document.querySelector('.incoming-delivery');
+          if(incomingDelivery) incomingDelivery.textContent = currentPlayerData.incoming_week_1 || 0;
+          // Note: incoming_week_2 is not currently displayed for non-factory roles in this template section
+        }
+        // Mettre à jour les jauges
+        updateAllGauges(currentPlayerData);
+    }
+
+    // Update Order Form Button (if game not ended)
+    const orderFormButton = document.getElementById('submit-order-btn');
+    const orderFormInput = document.querySelector('.order-form input[name="order"]');
+    const orderFormEndMessage = document.querySelector('.order-form h3'); // Assuming the h3 before the form is for messages
+    const orderFormResultsLink = document.querySelector('.order-form a.btn'); // Link to results
+    const orderFormElement = document.querySelector('.order-form form');
+
+    // --- Game End Logic ---
+    const currentPlayer = game_state.roles[playerRole]; // Get current player data again for duration check
+    if (!currentPlayer) return; // Should not happen
+
+    if (game_state.week > currentPlayer.duration) {
+        // Game has ended
+        if(orderFormElement) orderFormElement.style.display = 'none'; // Hide form
+        if(orderFormEndMessage) {
+            orderFormEndMessage.textContent = 'La partie est terminée !';
+            orderFormEndMessage.style.display = ''; // Show end message
+        }
+        if(orderFormResultsLink) orderFormResultsLink.style.display = ''; // Show results link
+        if(orderFormButton) orderFormButton.disabled = true; // Disable button just in case
+        if(orderFormInput) orderFormInput.disabled = true;
+    } else {
+        // Game is ongoing
+        if(orderFormElement) orderFormElement.style.display = ''; // Show form
+        if(orderFormEndMessage && orderFormEndMessage.textContent !== 'New Order / Production') { // Hide end message if it was shown
+             orderFormEndMessage.style.display = 'none'; // Or reset text: orderFormEndMessage.textContent = 'New Order / Production';
+        }
+         if(orderFormResultsLink) orderFormResultsLink.style.display = 'none'; // Hide results link
+
+        // --- Order Form Activation Logic ---
+        const allPlayersJoined = checkAllPlayersPresent(game_state);
+        const playerCanOrderNow = canPlayerOrder(game_state, playerRole);
+
+        if (allPlayersJoined) {
+            if (playerCanOrderNow) {
+                orderFormButton.disabled = false;
+                orderFormInput.disabled = false;
+                orderFormButton.textContent = `Valider Semaine ${game_state.week}`;
+            } else {
+                orderFormButton.disabled = true;
+                orderFormInput.disabled = true;
+                // Si le joueur ne peut pas commander mais que tous sont présents,
+                // cela signifie qu'il a déjà commandé ce tour.
+                // (La logique d'attente du fournisseur a été supprimée)
+                orderFormButton.textContent = `Commande envoyée`; // Ou un autre message indiquant l'attente des autres
+            }
+        } else {
+            // Still waiting for players
+            orderFormButton.disabled = true;
+            orderFormInput.disabled = true;
+            orderFormButton.textContent = 'En attente des joueurs...';
+        }
+    }
+    // (Game End Logic moved up)
+    // Potentially update charts here as well if needed,
+    // though history is usually static once loaded unless you want live updates
+  });
+
+  // --- Désactivation immédiate du bouton au clic ---
+  const orderForm = document.querySelector('.order-form form');
+  if (orderForm) {
+      orderForm.addEventListener('submit', () => {
+          const orderButton = document.getElementById('submit-order-btn');
+          const orderInput = orderForm.querySelector('input[name="order"]');
+          if (orderButton) {
+              orderButton.disabled = true;
+              orderButton.textContent = 'Envoi...';
+          }
+          if (orderInput) {
+              // NE PAS DÉSACTIVER L'INPUT, sinon sa valeur n'est pas envoyée !
+              // orderInput.disabled = true;
+          }
+          // Le bouton sera réactivé (ou restera désactivé si ce n'est plus le tour du joueur)
+          // lors de la prochaine mise à jour via socket.on('game_update')
+      });
+  }
+
+  // --- Initial Check on Page Load ---
+  document.addEventListener('DOMContentLoaded', () => {
+      console.log("Initial game state on load:", initialGameState); // For debugging
+      const orderFormButton = document.getElementById('submit-order-btn');
+      const orderFormInput = document.querySelector('.order-form input[name="order"]');
+      const orderFormElement = document.querySelector('.order-form form');
+      const orderFormEndMessage = document.querySelector('.order-form h3'); // Assuming the h3 before the form is for messages
+      const orderFormResultsLink = document.querySelector('.order-form a.btn'); // Link to results
+
+      // --- Initial Game End Check ---
+      const currentPlayerInitial = initialGameState.roles[playerRole];
+      if (!currentPlayerInitial) {
+          console.error("Could not find initial data for player role:", playerRole);
+          return; // Should not happen
+      }
+      // Mettre à jour l'alerte coût initialement
+      const initialWeekCostAlertElement = document.getElementById('weekCostAlert');
+      if (initialWeekCostAlertElement) {
+           const WEEKLY_ALERT_THRESHOLD = 200; // Cohérence
+           initialWeekCostAlertElement.style.display = currentPlayerInitial.week_cost > WEEKLY_ALERT_THRESHOLD ? 'inline' : 'none';
+      }
+
+      if (initialGameState.week > currentPlayerInitial.duration) {
+          // Game already ended on load
+          if(orderFormElement) orderFormElement.style.display = 'none';
+          if(orderFormEndMessage) {
+              orderFormEndMessage.textContent = 'La partie est terminée !';
+              orderFormEndMessage.style.display = '';
+          }
+          if(orderFormResultsLink) orderFormResultsLink.style.display = '';
+          if(orderFormButton) orderFormButton.disabled = true;
+          if(orderFormInput) orderFormInput.disabled = true;
+          console.log("Initial check: Game already ended.");
+          return; // Don't proceed to ordering logic if game ended
+      }
+
+      // --- Initial Order Form Activation Logic ---
+       // Hide end message/link if game is ongoing
+      if(orderFormElement) orderFormElement.style.display = '';
+      if(orderFormEndMessage && orderFormEndMessage.textContent !== 'New Order / Production') {
+           orderFormEndMessage.style.display = 'none';
+      }
+      if(orderFormResultsLink) orderFormResultsLink.style.display = 'none';
+
+
+      const initialAllPresent = checkAllPlayersPresent(initialGameState);
+      const initialCanOrder = canPlayerOrder(initialGameState, playerRole);
+
+      console.log(`Initial check: allPresent=${initialAllPresent}, canOrder=${initialCanOrder}`); // Debugging
+
+      // Set button state based on initial conditions
+      if (initialAllPresent && initialCanOrder) {
+          console.log("Initial check: Enabling order button.");
+          orderFormButton.disabled = false;
+          orderFormInput.disabled = false;
+          orderFormButton.textContent = `Valider Semaine ${initialGameState.week}`;
+      } else if (initialAllPresent && !initialCanOrder) {
+           // This case means waiting for an upstream HUMAN player
+           console.log("Initial check: Waiting for upstream human player.");
+           orderFormButton.disabled = true;
+           orderFormInput.disabled = true;
+           const upstreamRoleMap = {'retailer': 'wholesaler', 'wholesaler': 'distributor', 'distributor': 'factory'};
+           const upstreamRole = upstreamRoleMap[playerRole];
+           const upstreamPlayer = upstreamRole ? initialGameState.roles[upstreamRole] : null;
+           // Ensure upstreamPlayer exists and is human before displaying wait message
+           if (upstreamPlayer && upstreamPlayer.is_human) {
+                orderFormButton.textContent = `En attente de ${upstreamRole}...`;
+           } else {
+               // Fallback if logic is inconsistent (shouldn't happen if canPlayerOrder is correct)
+               orderFormButton.textContent = 'Traitement en cours...';
+               console.warn("Initial check: Inconsistent state - all present, cannot order, but not waiting for upstream human.");
+           }
+      } else { // Not all players present
+           console.log("Initial check: Not all players present.");
+           orderFormButton.disabled = true;
+           orderFormInput.disabled = true;
+           orderFormButton.textContent = 'En attente des joueurs...';
+      }
+      // Mettre à jour les jauges initialement
+      updateAllGauges(currentPlayerInitial);
+  });
+
+</script>
+{% endblock %}

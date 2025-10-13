@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Créer une partie - Honey Game{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <h2>Créer une nouvelle partie</h2>
+    <p>Configurez votre partie et invitez vos amis à vous rejoindre !</p>
+</div>
+
+<div class="action-section">
+    <form action="{{ url_for('create_game') }}" method="post">
+        <div>
+            <label for="duration">Durée de la partie (semaines):</label>
+            <input type="number" id="duration" name="duration" min="5" max="52" value="20" required>
+        </div>
+        <div>
+            <label>Rôles joués par l'IA (max 3):</label>
+            <div>
+                <input type="checkbox" id="ai_retailer" name="ai_roles" value="retailer">
+                <label for="ai_retailer">Retailer</label>
+            </div>
+            <div>
+                <input type="checkbox" id="ai_wholesaler" name="ai_roles" value="wholesaler">
+                <label for="ai_wholesaler">Wholesaler</label>
+            </div>
+            <div>
+                <input type="checkbox" id="ai_distributor" name="ai_roles" value="distributor">
+                <label for="ai_distributor">Distributor</label>
+            </div>
+            <div>
+                <input type="checkbox" id="ai_factory" name="ai_roles" value="factory">
+                <label for="ai_factory">Factory</label>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg">Configurer et choisir mon rôle</button>
+    </form>
+</div>
+
+<script>
+    // Limiter la sélection des rôles IA à 3
+    const checkboxes = document.querySelectorAll('input[name="ai_roles"]');
+    const maxAllowed = 3;
+
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', () => {
+            const checkedCount = document.querySelectorAll('input[name="ai_roles"]:checked').length;
+            if (checkedCount > maxAllowed) {
+                alert(`Vous ne pouvez sélectionner que ${maxAllowed} rôles pour l'IA.`);
+                checkbox.checked = false;
+            }
+        });
+    });
+</script>
+{% endblock %}

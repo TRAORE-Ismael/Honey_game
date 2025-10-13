@@ -1,0 +1,425 @@
+{% extends "base.html" %}
+
+{% block title %}Résultats du Jeu - Honey Game{% endblock %}
+
+{% block content %}
+<div class="results-container">
+  <h2>Résultats de la Partie</h2>
+
+  <!-- Graphiques supprimés -->
+
+  <!-- Graphique : Coût Cumulé Total de la Chaîne d'Approvisionnement -->
+  <div class="chart-container">
+    <h3>Coût Cumulé Total de la Chaîne d'Approvisionnement</h3>
+    <canvas id="cumulativeTotalCostChart"></canvas>
+  </div>
+
+  <hr style="margin: 40px 0;">
+
+  <h2>Statistiques par Rôle</h2>
+
+  <div class="role-charts-container">
+    {% for role in roles %}
+      <div class="role-accordion-block"> {# Wrapper for button and content #}
+        <button class="accordion-button-results" data-role="{{ role }}">
+          {{ role.capitalize() }} ▼
+        </button>
+        <div class="accordion-content-results" id="content-{{ role }}" style="display: none;" data-charts-created="false">
+          {# Content moved inside this div #}
+          <div class="stats-charts-container-results">
+            <div class="chart-container-accordion">
+              <h4>Stock vs Semaine</h4>
+              <canvas id="stockChart-{{ role }}"></canvas>
+            </div>
+            <div class="chart-container-accordion">
+              <h4>Demande Reçue vs Semaine</h4>
+              <canvas id="demandChart-{{ role }}"></canvas>
+            </div>
+            <div class="chart-container-accordion">
+              <h4>Coût Cumulé vs Semaine</h4>
+              <canvas id="cumulativeCostChart-{{ role }}"></canvas>
+            </div>
+            {# --- Nouveaux Graphiques --- #}
+            <div class="chart-container-accordion">
+              <h4>Coût Hebdomadaire vs Semaine</h4>
+              <canvas id="weeklyCostChart-{{ role }}"></canvas>
+            </div>
+            <div class="chart-container-accordion">
+              <h4>Commande Passée vs Semaine</h4>
+              <canvas id="orderPlacedChart-{{ role }}"></canvas>
+            </div>
+             {# --- Fin Nouveaux Graphiques --- #}
+          </div>
+        </div>
+      </div>
+      {% if not loop.last %}
+        <hr style="margin: 20px 0;"> {# Separator between roles #}
+      {% endif %}
+    {% endfor %}
+  </div>
+
+
+  <hr style="margin: 40px 0;">
+
+  <div class="interpretation-accordion">
+      <button class="accordion-button-results" id="interpretation-button">
+          Interprétation des Résultats ▼
+      </button>
+      <div class="accordion-content-results" id="interpretation-content" style="display: none;">
+          <h4>Analyse des Coûts et Suggestions</h4>
+          <p>
+              <strong>Analyse Globale :</strong> Le coût total de la chaîne d'approvisionnement a atteint [Insérer Coût Total Final ici] $.
+              Une augmentation significative des coûts est souvent observée autour de la semaine [Insérer Semaine Pic Coût ici],
+              principalement due à [Choisir : un effet coup de fouet / des ruptures de stock / un surstockage massif].
+          </p>
+          <p>
+              <strong>Performance par Rôle :</strong>
+              <ul>
+                  <li><strong>Retailer :</strong> [Analyser brièvement : Coûts élevés ? Ruptures ? Surstock ? Cause probable ?]</li>
+                  <li><strong>Wholesaler :</strong> [Analyser brièvement : Coûts élevés ? Ruptures ? Surstock ? Cause probable ?]</li>
+                  <li><strong>Distributor :</strong> [Analyser brièvement : Coûts élevés ? Ruptures ? Surstock ? Cause probable ?]</li>
+                  <li><strong>Factory :</strong> [Analyser brièvement : Coûts élevés ? Ruptures ? Surstock ? Cause probable ?]</li>
+              </ul>
+              Le rôle ayant le plus contribué aux coûts semble être le [Insérer Rôle le plus coûteux ici].
+          </p>
+          <p>
+              <strong>Effet Coup de Fouet (Bullwhip Effect) :</strong> [Indiquer si l'effet coup de fouet semble présent en comparant la variabilité des commandes en amont vs en aval].
+              La variabilité des commandes semble [augmenter / diminuer / rester stable] en remontant la chaîne.
+          </p>
+          <p>
+              <strong>Suggestions d'Amélioration :</strong>
+              <ul>
+                  <li><strong>Partage d'Information :</strong> Améliorer la visibilité de la demande réelle du client final (Retailer) pour tous les acteurs.</li>
+                  <li><strong>Collaboration :</strong> Mettre en place des stratégies de commande coordonnées (ex: VMI - Vendor Managed Inventory).</li>
+                  <li><strong>Réduction des Délais :</strong> Diminuer les délais de livraison et de production pour réduire l'incertitude.</li>
+                  <li><strong>Commandes Lisses :</strong> Éviter les sur-réactions aux variations de demande et lisser les commandes passées en amont.</li>
+                  <li><strong>Gestion des Stocks :</strong> Affiner les politiques de stock cible en fonction de la demande anticipée et des délais.</li>
+              </ul>
+          </p>
+          <p><em>Note : Cette analyse est une interprétation basique. Une analyse plus poussée nécessiterait des calculs spécifiques sur les données historiques.</em></p>
+      </div>
+  </div>
+
+  <div style="text-align: center; margin-top: 40px;"> {# Increased margin #}
+    <a href="{{ url_for('index') }}" class="btn">Retour à l'accueil</a>
+  </div>
+
+</div>
+
+<!-- Inclure Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+  // Extraire les données de l'historique
+  const historyData = {{ history | tojson | safe }};
+  const roleNames = {{ roles | tojson | safe }};
+  // Assume cost parameters are passed from Flask within a 'config' object
+  const config = {
+      holding_cost_per_unit: {{ config.holding_cost_per_unit | default(1) | tojson }}, // Default to 1 if not passed
+      backlog_cost_per_unit: {{ config.backlog_cost_per_unit | default(2) | tojson }}  // Default to 2 if not passed
+  };
+  // Weeks are available directly in historyData items
+
+  // Prepare labels and data including week 0 for cumulative chart
+  // Labels will be generated from historyData weeks later
+
+  // --- Code JavaScript pour les graphiques supprimés ---
+
+  // --- Configuration Chart 4: Coût Cumulé Total Chaîne ---
+  const cumulativeTotalCostCtx = document.getElementById('cumulativeTotalCostChart').getContext('2d');
+  // Calculate cumulative total cost for the chain per week directly from historyData (includes week 0)
+  const cumulativeChainCosts = historyData.map(item => {
+    let cumulativeTotalForWeek = 0;
+    roleNames.forEach(role => {
+      // Access the cumulative cost stored per role in history for that week
+      cumulativeTotalForWeek += item.roles[role].cumulative_cost || 0;
+    });
+    return cumulativeTotalForWeek;
+  });
+
+  // --- Calcul des alertes pour le graphique cumulé total ---
+  const CHAIN_HOLDING_COST_THRESHOLD = 50; // EXEMPLE: Seuil coût stockage hebdo chaîne
+  const CHAIN_BACKLOG_COST_THRESHOLD = 50; // EXEMPLE: Seuil coût rupture hebdo chaîne
+  const alertDataPoints = historyData.map((item, index) => {
+      if (index === 0) return null; // Ignore week 0 for weekly cost analysis
+
+      let weeklyHoldingCost = 0;
+      let weeklyBacklogCost = 0;
+      let alertTriggered = false;
+
+      roleNames.forEach(role => {
+          const roleData = item.roles[role];
+          // Calculate weekly costs based on END-OF-WEEK inventory/backlog from history
+          // Note: history[i].roles[role].cost already contains this week's cost,
+          // but calculating explicitly from inventory/backlog allows separate thresholds.
+          const inventory = roleData.inventory !== undefined ? roleData.inventory : (history[index-1]?.roles[role]?.inventory || 0); // Use previous week's if current not in history yet (should be though)
+          const backlog = roleData.backlog !== undefined ? roleData.backlog : (history[index-1]?.roles[role]?.backlog || 0);
+          weeklyHoldingCost += inventory * config.holding_cost_per_unit;
+          weeklyBacklogCost += backlog * config.backlog_cost_per_unit;
+      });
+
+      if (weeklyHoldingCost > CHAIN_HOLDING_COST_THRESHOLD || weeklyBacklogCost > CHAIN_BACKLOG_COST_THRESHOLD) {
+          alertTriggered = true;
+      }
+
+      // Retourne le coût cumulé de cette semaine si alerte, sinon null
+      return alertTriggered ? cumulativeChainCosts[index] : null;
+  });
+
+
+  // --- Fonction pour créer les graphiques d'un rôle spécifique ---
+  const weekLabels = historyData.map(item => String(item.week)); // Labels communs
+
+  function createRoleCharts(role) {
+    const contentDiv = document.getElementById(`content-${role}`);
+    if (!contentDiv || contentDiv.dataset.chartsCreated === 'true') {
+      return; // Ne rien faire si déjà créé ou si div non trouvé
+    }
+
+    console.log(`Creating charts for ${role}`); // Debug
+
+    // Extraire les données pour ce rôle
+    const stockData = historyData.map(item => item.roles[role]?.inventory); // Added optional chaining for safety
+    const demandData = historyData.map(item => item.roles[role]?.demand_received);
+    const cumulativeCostData = historyData.map(item => item.roles[role]?.cumulative_cost);
+    const weeklyCostData = historyData.map(item => item.roles[role]?.cost); // Extract weekly cost
+    const orderPlacedData = historyData.map(item => item.roles[role]?.order_placed); // Extract order placed
+
+    // Stock Chart
+    const stockCtx = document.getElementById(`stockChart-${role}`).getContext('2d');
+    new Chart(stockCtx, {
+      type: 'line',
+      data: { labels: weekLabels, datasets: [{ label: 'Stock Fin de Semaine', data: stockData, borderColor: 'rgb(75, 192, 192)', tension: 0.1 }] },
+      options: { responsive: true, maintainAspectRatio: true, scales: { y: { beginAtZero: true, title: { display: true, text: 'Unités'}}, x: { title: { display: true, text: 'Semaine'}}} }
+    });
+
+    // Demand Chart
+    const demandCtx = document.getElementById(`demandChart-${role}`).getContext('2d');
+    new Chart(demandCtx, {
+      type: 'line', // Changé de 'bar' à 'line'
+      data: { labels: weekLabels, datasets: [{ label: 'Demande Reçue', data: demandData, backgroundColor: 'rgba(255, 159, 64, 0.5)', borderColor: 'rgb(255, 159, 64)' }] },
+      options: { responsive: true, maintainAspectRatio: true, scales: { y: { beginAtZero: true, title: { display: true, text: 'Unités'}}, x: { title: { display: true, text: 'Semaine'}}} }
+    });
+
+    // Cumulative Cost Chart
+    const cumulativeCostCtx = document.getElementById(`cumulativeCostChart-${role}`).getContext('2d');
+    new Chart(cumulativeCostCtx, {
+      type: 'line',
+      data: { labels: weekLabels, datasets: [{ label: 'Coût Cumulé', data: cumulativeCostData, borderColor: 'rgb(255, 99, 132)', tension: 0.1 }] },
+      options: { responsive: true, maintainAspectRatio: true, scales: { y: { beginAtZero: true, title: { display: true, text: 'Coût ($)'}}, x: { title: { display: true, text: 'Semaine'}}} }
+    });
+
+    // Weekly Cost Chart
+    const weeklyCostCtx = document.getElementById(`weeklyCostChart-${role}`).getContext('2d');
+    new Chart(weeklyCostCtx, {
+      type: 'line',
+      data: { labels: weekLabels, datasets: [{ label: 'Coût Hebdomadaire', data: weeklyCostData, borderColor: 'rgb(255, 205, 86)', tension: 0.1 }] }, // Yellow
+      options: { responsive: true, maintainAspectRatio: true, scales: { y: { beginAtZero: true, title: { display: true, text: 'Coût ($)'}}, x: { title: { display: true, text: 'Semaine'}}} }
+    });
+
+    // Order Placed Chart
+    const orderPlacedCtx = document.getElementById(`orderPlacedChart-${role}`).getContext('2d');
+    new Chart(orderPlacedCtx, {
+      type: 'line', // Using line chart for orders placed
+      data: { labels: weekLabels, datasets: [{ label: 'Commande Passée', data: orderPlacedData, borderColor: 'rgb(75, 192, 75)', tension: 0.1 }] }, // Green
+      options: { responsive: true, maintainAspectRatio: true, scales: { y: { beginAtZero: true, title: { display: true, text: 'Unités'}}, x: { title: { display: true, text: 'Semaine'}}} }
+    });
+
+
+    contentDiv.dataset.chartsCreated = 'true'; // Marquer comme créé
+  }
+
+  // --- Logique de l'accordéon ---
+  document.querySelectorAll('.accordion-button-results').forEach(button => {
+    button.addEventListener('click', () => {
+      const role = button.dataset.role;
+      const content = document.getElementById(`content-${role}`);
+      const isVisible = content.style.display === 'block';
+
+      content.style.display = isVisible ? 'none' : 'block';
+      button.textContent = isVisible ? `${role.charAt(0).toUpperCase() + role.slice(1)} ▼` : `${role.charAt(0).toUpperCase() + role.slice(1)} ▲`;
+
+      // Créer les graphiques si l'accordéon est ouvert et qu'ils n'existent pas encore
+      if (!isVisible) {
+        createRoleCharts(role);
+      }
+    });
+  });
+
+  // --- Logique pour l'accordéon d'interprétation ---
+  const interpretationButton = document.getElementById('interpretation-button');
+  const interpretationContent = document.getElementById('interpretation-content');
+
+  if (interpretationButton && interpretationContent) {
+      interpretationButton.addEventListener('click', () => {
+          const isVisible = interpretationContent.style.display === 'block';
+          interpretationContent.style.display = isVisible ? 'none' : 'block';
+          interpretationButton.textContent = isVisible ? 'Interprétation des Résultats ▼' : 'Interprétation des Résultats ▲';
+          // Générer le texte d'interprétation lors de l'ouverture
+          if (!isVisible) {
+              generateInterpretationText(historyData, roleNames);
+          }
+      });
+  }
+
+  // --- Fonction pour générer l'interprétation ---
+  function generateInterpretationText(history, roles) {
+      if (!history || history.length <= 1) {
+          interpretationContent.innerHTML = "<p>Données insuffisantes pour l'analyse.</p>";
+          return;
+      }
+
+      const lastWeekData = history[history.length - 1];
+      const gameDuration = history.length - 1; // Exclude week 0
+
+      // 1. Coût total final
+      let finalTotalCost = 0;
+      roles.forEach(role => {
+          finalTotalCost += lastWeekData.roles[role].cumulative_cost || 0;
+      });
+
+      // 2. Pic de coût hebdomadaire
+      let peakWeeklyCost = 0;
+      let peakCostWeek = 0;
+      for (let i = 1; i < history.length; i++) { // Start from week 1
+          let currentWeekTotalCost = 0;
+          roles.forEach(role => {
+              currentWeekTotalCost += history[i].roles[role].cost || 0;
+          });
+          if (currentWeekTotalCost > peakWeeklyCost) {
+              peakWeeklyCost = currentWeekTotalCost;
+              peakCostWeek = history[i].week;
+          }
+      }
+
+      // 3. Rôle le plus coûteux
+      let maxRoleCost = -1;
+      let mostExpensiveRole = 'N/A';
+      roles.forEach(role => {
+          const roleCost = lastWeekData.roles[role].cumulative_cost || 0;
+          if (roleCost > maxRoleCost) {
+              maxRoleCost = roleCost;
+              mostExpensiveRole = role.charAt(0).toUpperCase() + role.slice(1);
+          }
+      });
+
+      // 4. Analyse des Backlogs
+      const backlogInfo = {}; // { role: firstWeek }
+      roles.forEach(role => {
+          let firstBacklogWeek = null;
+          for (let i = 1; i < history.length; i++) { // Start from week 1
+              if ((history[i].roles[role]?.backlog || 0) > 0) {
+                  firstBacklogWeek = history[i].week;
+                  break; // Found the first one
+              }
+          }
+          if (firstBacklogWeek !== null) {
+              backlogInfo[role] = firstBacklogWeek;
+          }
+      });
+
+      // 5. Indicateur simple Bullwhip (Somme des commandes)
+      let retailerTotalOrders = 0;
+      let factoryTotalOrders = 0;
+      for (let i = 1; i < history.length; i++) { // Start from week 1 for orders placed
+          retailerTotalOrders += history[i].roles['retailer']?.order_placed || 0;
+          factoryTotalOrders += history[i].roles['factory']?.order_placed || 0;
+      }
+      let bullwhipText = "Données insuffisantes pour comparer les commandes.";
+      if (retailerTotalOrders > 0) { // Avoid division by zero or meaningless comparison
+          const orderRatio = factoryTotalOrders / retailerTotalOrders;
+           if (orderRatio > 1.2) {
+               bullwhipText = `La somme des commandes de l'usine (${factoryTotalOrders}) est significativement plus élevée que celle du détaillant (${retailerTotalOrders}), suggérant un possible effet coup de fouet.`;
+           } else if (orderRatio < 0.8) {
+                bullwhipText = `La somme des commandes de l'usine (${factoryTotalOrders}) est inférieure à celle du détaillant (${retailerTotalOrders}), ce qui est inhabituel.`;
+           } else {
+               bullwhipText = `La somme des commandes de l'usine (${factoryTotalOrders}) est proche de celle du détaillant (${retailerTotalOrders}), indiquant une bonne transmission des commandes ou une demande stable.`;
+           }
+      }
+
+
+      // Construction du texte HTML
+      let html = `<h4>Analyse des Coûts et Suggestions</h4>`;
+      html += `<p><strong>Analyse Globale :</strong> Le coût total final de la chaîne d'approvisionnement a atteint <strong>${finalTotalCost.toFixed(0)} $</strong> sur ${gameDuration} semaines. `;
+      if (peakCostWeek > 0) {
+          html += `Un pic de coût hebdomadaire total de <strong>${peakWeeklyCost.toFixed(0)} $</strong> a été observé à la semaine <strong>${peakCostWeek}</strong>.</p>`;
+      } else {
+          html += `Aucun pic de coût hebdomadaire significatif n'a été détecté après la semaine 0.</p>`;
+      }
+
+      html += `<p><strong>Performance par Rôle :</strong></p><ul>`;
+      roles.forEach(role => {
+          const roleCost = lastWeekData.roles[role]?.cumulative_cost || 0;
+          html += `<li><strong>${role.charAt(0).toUpperCase() + role.slice(1)} :</strong> ${roleCost.toFixed(0)} $ ${role === mostExpensiveRole.toLowerCase() ? '(Coût le plus élevé)' : ''}</li>`;
+      });
+      html += `</ul>`;
+      // html += `<p>Le rôle ayant accumulé le coût le plus élevé est le <strong>${mostExpensiveRole}</strong>.</p>`; // Redondant avec la liste
+
+      // Ajouter l'analyse des backlogs
+      html += `<h5 style="margin-top: 15px;">Analyse des Backlogs (Première Occurrence)</h5>`;
+      if (Object.keys(backlogInfo).length > 0) {
+          html += `<ul>`;
+          for (const role in backlogInfo) {
+              html += `<li><strong>${role.charAt(0).toUpperCase() + role.slice(1)}</strong> a connu son premier backlog à la semaine <strong>${backlogInfo[role]}</strong>.</li>`;
+          }
+          html += `</ul>`;
+      } else {
+          html += `<p><em>Aucun rôle n'a connu de backlog durant la partie. Excellente gestion !</em></p>`;
+      }
+
+      html += `<p style="margin-top: 15px;"><strong>Effet Coup de Fouet (Indicateur Simple) :</strong> ${bullwhipText}</p>`;
+
+      html += `
+          <p><strong>Suggestions d'Amélioration Générales :</strong></p>
+          <ul>
+              <li><strong>Partage d'Information :</strong> Améliorer la visibilité de la demande réelle du client final (Retailer) pour tous les acteurs.</li>
+              <li><strong>Collaboration :</strong> Mettre en place des stratégies de commande coordonnées.</li>
+              <li><strong>Réduction des Délais :</strong> Diminuer les délais de livraison et de production.</li>
+              <li><strong>Commandes Lisses :</strong> Éviter les sur-réactions aux variations de demande.</li>
+              <li><strong>Gestion des Stocks :</strong> Affiner les politiques de stock cible.</li>
+          </ul>
+      `;
+       html += `<p><em>Note : Cette analyse est basée sur des calculs simples. L'effet coup de fouet, en particulier, est mieux mesuré par la variance des commandes.</em></p>`;
+
+      interpretationContent.innerHTML = html; // Met à jour le contenu du div
+  }
+  // Prepare labels directly from historyData weeks (includes "0")
+  const cumulativeLabels = historyData.map(item => String(item.week));
+
+  new Chart(cumulativeTotalCostCtx, {
+    type: 'line',
+    data: {
+      labels: cumulativeLabels, // Use labels derived from history weeks
+      datasets: [
+        {
+          label: 'Coût Cumulé Total Chaîne',
+          data: cumulativeChainCosts, // Use the directly calculated cumulative costs
+          borderColor: 'rgb(153, 102, 255)', // Purple
+          backgroundColor: 'rgba(153, 102, 255, 0.5)',
+          tension: 0.1,
+          order: 1 // Assure que la ligne principale est dessinée en premier
+        },
+        {
+          label: 'Alerte Coût Hebdo Élevé',
+          data: alertDataPoints, // Contient les coûts cumulés seulement pour les semaines d'alerte
+          borderColor: 'rgba(255, 0, 0, 0.1)', // Transparent pour ne pas voir de ligne
+          backgroundColor: 'red', // Couleur des points d'alerte
+          pointRadius: 5, // Taille des points d'alerte
+          pointHoverRadius: 7,
+          showLine: false, // Ne pas montrer de ligne reliant les points d'alerte
+          type: 'line', // Assurer que c'est traité comme des points sur la ligne
+          order: 0 // Dessiner les points d'alerte par-dessus la ligne principale
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { beginAtZero: true, title: { display: true, text: 'Coût Cumulé Total ($)' } },
+        x: { title: { display: true, text: 'Semaine' } }
+      }
+    }
+  });
+
+</script>
+{% endblock %}

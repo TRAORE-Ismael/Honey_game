@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Accueil - Honey Game Simulation{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <h2>Bienvenue sur notre application!</h2>
+    <p class="lead">
+     Votre objectif : gérer efficacement les stocks, répondre à la demande et minimiser les coûts tout au long de la chaîne.
+    </p>
+    <hr class="my-4"> <!-- Visually separate sections -->
+    <p>
+        Prêt à relever le défi ? Choisissez une option ci-dessous pour commencer.
+    </p>
+</div>
+
+<div class="action-section">
+    <h3>Commencer une partie</h3>
+    <div class="action-buttons">
+        <!-- Link 'Join Game' might be disabled or lead elsewhere based on current functionality -->
+        <!-- For now, keep both but maybe style 'Join' differently if not fully implemented -->
+        <a href="{{ url_for('create_game') }}" class="btn btn-primary btn-lg">Créer une nouvelle partie</a>
+    </div>
+</div>
+
+<div class="action-section">
+    <h3>Rejoindre une partie existante</h3>
+    <a href="{{ url_for('join_game') }}" class="btn btn-secondary btn-lg">Rejoindre une partie</a>
+</div>
+{% endblock %}

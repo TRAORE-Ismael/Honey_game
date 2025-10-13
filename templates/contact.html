@@ -1,0 +1,19 @@
+{% extends "base.html" %} {# Adaptez si vous n'utilisez pas base.html ou si le nom est différent #}
+
+{% block title %}Contact - Honey Game{% endblock %}
+
+{% block content %}
+<div class="container"> {# Utilisez une classe container si définie dans votre CSS #}
+    <h1>Contactez-nous</h1>
+    <p>Pour toute question, suggestion ou rapport de bug concernant l'application, veuillez nous contacter à l'adresse suivante :</p>
+    
+    <p><strong>Email :</strong> <a href="mailto:contact@beergamemiel.example.com">Lyfhi@beergamemiel.example.com</a></p> 
+   
+
+    <p>Nous nous efforçons de répondre dans les meilleurs délais.</p>
+    
+    <p>Merci d'utiliser notre application !</p>
+
+    <p><a href="{{ url_for('accueil') }}">Retour à l'accueil</a></p> {# Lien retour #}
+</div>
+{% endblock %}
